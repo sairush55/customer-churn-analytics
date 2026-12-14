@@ -4,6 +4,8 @@
 
 An end-to-end Python, scikit-learn, XGBoost, and Streamlit analytics platform built to analyze telecom customer churn drivers, score individual or batch customer records without data leakage, segment customers into actionable retention tiers, and surface clear business insights through a minimal **Noir + Gold SaaS interface**.
 
+- **Live Deployed App (Streamlit Community Cloud):** [`https://customer-churn-analytics-qslix9y5fcmxyckbu5q4qm.streamlit.app/`](https://customer-churn-analytics-qslix9y5fcmxyckbu5q4qm.streamlit.app/) *(Public interactive demo; Python `3.14.11` container)*
+
 > **Important Note:** Predicted churn classifications and probabilities estimate statistical risk learned from historical patterns—they are **not** guaranteed future customer outcomes.
 
 ---
@@ -38,6 +40,10 @@ Acquiring a new telecom customer costs significantly more than retaining an exis
 | Customer Risk Segmentation | Model Insights |
 |---|---|
 | ![Risk Segmentation](screenshots/app/04_risk_segmentation.png) | ![Model Insights](screenshots/app/05_model_insights.png) |
+
+| Live Streamlit Cloud Deployment (`7,043` Default) | Live Cloud `70K` Batch Prediction |
+|---|---|
+| ![Deployed Cloud Public](screenshots/app/08_deployed_cloud_public.png) | ![Deployed Cloud 70K Batch](screenshots/app/07_deployed_cloud_batch_70k.png) |
 
 ---
 
@@ -141,7 +147,7 @@ python -m venv .venv
 - **Configured Limits:** Maximum **50 MB** (`server.maxUploadSize = 50` in `.streamlit/config.toml`) and **250,000 data records** (excluding header row).
 - **Required Columns (`19` features):** `gender`, `SeniorCitizen` (`0`/`1`), `Partner`, `Dependents`, `tenure` (`>= 0` int), `PhoneService`, `MultipleLines`, `InternetService`, `OnlineSecurity`, `OnlineBackup`, `DeviceProtection`, `TechSupport`, `StreamingTV`, `StreamingMovies`, `Contract`, `PaperlessBilling`, `PaymentMethod`, `MonthlyCharges` (`>= 0`), `TotalCharges` (`>= 0`).
 - **Optional Columns:** `customerID` (preserved in display/exports, excluded from model inputs) and `Churn` (`Yes`/`No`; enables side-by-side actual vs. predicted analytics without altering holdout test metrics). Extra custom columns are preserved in exported CSVs.
-- **Hosting Resource Reality Check:** Locally verified peak RSS is `~214.5 MB` (`7,043` default), `~277.5–378 MB` (`70K` rows), and `~388 MB` ML working set / `~702 MB` live browser session (`250K` rows). On **Streamlit Community Cloud** (`~1 GB` baseline container RAM), `7K–70K` uploads fit comfortably, whereas concurrent `250K / 50 MB` uploads can approach the `1 GB` tier ceiling—for heavy multi-user `250K` production traffic, deploy to a `2–4 GB` RAM container (e.g., paid Streamlit tier or Cloud Run/Docker).
+- **Hosting Resource Reality Check:** Locally verified peak RSS is `~214.5 MB` (`7,043` default), `~277.5–378 MB` (`70K` rows), and `~388 MB` ML working set / `~702 MB` live browser session (`250K` rows). On **Streamlit Community Cloud** (`~1 GB` baseline container RAM), both `70K` (`9.25 MB`) and a single-user `250K` (`32.89 MB`, `250,001`-line CSV export) run succeeded cleanly during live verification; however, concurrent multi-user `40–50 MB / 250K` uploads can still approach the shared `1 GB` container ceiling—for heavy multi-user `250K` production traffic, deploy to a `2–4 GB` RAM container (e.g., paid Streamlit tier or Cloud Run/Docker).
 
 ---
 
@@ -180,7 +186,7 @@ Churn/
 │   ├── github_readiness_report.md
 │   └── deployment_report.md
 ├── screenshots/
-│   ├── app/                          # 6 verified Noir + Gold UI screenshots
+│   ├── app/                          # Verified Noir + Gold local & live cloud screenshots
 │   ├── eda/                          # 6 EDA PNGs
 │   └── modeling/                     # 3 modeling evaluation PNGs
 ├── src/

@@ -114,4 +114,10 @@ Verified live against the running Streamlit server across onboarding, `70K`, `25
 2. **4-Decimal Probability Rounding Edge (`0.014%` on 250K):** `Churn_Probability` is stored rounded to 4 decimals (`0.59997` → `0.6000`), so rows within `0.00005` of `0.60` (`35` rows out of `250,000` in `synthetic_250k.csv`) account for `79,551` High-Risk count on unrounded `assign_risk_segment` vs. `79,586` when re-sliced interactively from rounded `Churn_Probability` values in Risk Segmentation.
 3. **Long Category String Cell Ellipsis:** Long strings like `Bank transfer (automatic)` visually truncate to `Bank transfer (automa` inside the compact TreeSHAP attribute table column width while showing in full on the adjacent bar chart axis.
 
-**Acceptance Status:** **PASS — Phase 4 Finalization Complete.**
+---
+
+## 8. Post-Deployment Cloud Verification Note (Stage 5)
+
+Following Phase 4 sign-off and GitHub repository publication (`sairush55/customer-churn-analytics`, `Private`), the platform was deployed to **Streamlit Community Cloud** at **`https://customer-churn-analytics-qslix9y5fcmxyckbu5q4qm.streamlit.app/`** (shared **Public** while keeping the GitHub source repo `Private`) and verified end-to-end across Default (`7,043`), Invalid Schema, Over-`250K` Rejection, `70K` (`9.25 MB`), and `250K` (`32.89 MB`, `250,001`-line exported CSV) live cloud sessions; see [`reports/deployment_report.md`](deployment_report.md) and [`screenshots/app/06_deployed_cloud.png`](../screenshots/app/06_deployed_cloud.png), [`07_deployed_cloud_batch_70k.png`](../screenshots/app/07_deployed_cloud_batch_70k.png), [`08_deployed_cloud_public.png`](../screenshots/app/08_deployed_cloud_public.png).
+
+**Acceptance Status:** **PASS — Phase 4 Finalization & Cloud Production Verification Complete.**
