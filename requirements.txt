@@ -1,0 +1,13 @@
+# Production runtime dependencies for Customer Churn Analytics (Streamlit Community Cloud)
+numpy==2.5.5
+pandas==3.1.2
+
+# ML inference & exact pipeline deserialization (matches models/best_churn_model.joblib)
+scikit-learn==1.8.0
+scipy==1.18.1
+xgboost==3.4.1
+joblib==1.6.0
+
+# Interactive UI & visualizations
+plotly==7.2.0
+streamlit==1.68.0

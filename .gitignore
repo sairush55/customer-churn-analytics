@@ -1,0 +1,49 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs, temp files, and exported local CSV batches
+*.log
+*.tmp
+*.bak
+churn_predictions*.csv
+churn_risk_segments*.csv
+telco_churn_synthetic*.csv
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# IDE settings
+.vscode/
+.idea/
+
+# Ignore arbitrary generated models/datasets while tracking required inference & default app artifacts
+models/*.pkl
+models/*.joblib
+!models/best_churn_model.joblib
+data/raw/*.csv
+!data/raw/telco_customer_churn.csv
+data/processed/*.csv
+!data/processed/cleaned_data.csv
