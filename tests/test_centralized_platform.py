@@ -201,12 +201,16 @@ def test_onboarding_and_global_dataset_switching_via_apptest() -> None:
 
 
 def test_theme_download_button_contrast_and_disabled_styles_present() -> None:
-    """Centralized CSS must enforce #171717 text on gold download buttons and readable disabled state."""
+    """Centralized CSS must enforce #FFFFFF text on cobalt-blue buttons and readable disabled state."""
     theme_text = (PROJECT_ROOT / "app" / "theme.py").read_text(encoding="utf-8")
-    assert NOIR_THEME["button_text_dark"] == "#171717"
+    config_text = (PROJECT_ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8")
+    assert NOIR_THEME["button_text"] == "#FFFFFF"
+    assert NOIR_THEME["accent_button"] == "#2563EB"
+    assert NOIR_THEME["accent_button_hover"] == "#1D4ED8"
+    assert NOIR_THEME["disabled_text"] == "#B8CBE8"
+    assert 'primaryColor = "#3B82F6"' in config_text
     assert ".stDownloadButton > button" in theme_text
     assert ".stDownloadButton > button:disabled" in theme_text
-    assert "#E0D0A8" in theme_text
     assert "0.94rem" in theme_text
 
 

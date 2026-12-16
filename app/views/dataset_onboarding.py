@@ -10,6 +10,7 @@ import streamlit as st
 logger = logging.getLogger("churn_analytics")
 
 from app.theme import (
+    NOIR_THEME,
     render_onboarding_stepper,
     render_upload_metadata_strip,
     render_workspace_header,
@@ -241,7 +242,7 @@ def render_dataset_onboarding(
             )
         with c_lbl:
             st.markdown(
-                f"<div style='text-align:center; padding-top:0.45rem; color:#E5D3A1; font-size:0.84rem;'>"
+                f"<div style='text-align:center; padding-top:0.45rem; color:{NOIR_THEME['accent_soft']}; font-size:0.84rem;'>"
                 f"Page {page_info['page']} / {page_info['total_pages']}</div>",
                 unsafe_allow_html=True,
             )

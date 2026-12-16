@@ -108,7 +108,7 @@ def render_model_insights(
                         y=holdout_roc["tpr"],
                         mode="lines",
                         name=f"{best_name} (AUC = {auc_val:.4f})",
-                        line=dict(color=NOIR_THEME["gold_primary"], width=2.5),
+                        line=dict(color=NOIR_THEME["accent_primary"], width=2.5),
                     )
                 )
                 fig_roc.add_trace(
@@ -147,7 +147,7 @@ def render_model_insights(
                     text=plot_xgb["importance_pct"].map(lambda v: f"{v:.1f}%"),
                     title="Top Encoded Attributes (Gain Share %)",
                 )
-                fig_xgb.update_traces(textposition="outside", marker_color=NOIR_THEME["gold_primary"])
+                fig_xgb.update_traces(textposition="outside", marker_color=NOIR_THEME["accent_primary"])
                 fig_xgb.update_layout(
                     xaxis_title="Importance Share (%)",
                     yaxis_title="",

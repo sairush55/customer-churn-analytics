@@ -147,7 +147,7 @@ def _render_prediction_outcome(
                 gauge={
                     "axis": {"range": [0, 100]},
                     "bar": {
-                        "color": NOIR_THEME["risk_high"] if churn_pct >= 50 else NOIR_THEME["gold_primary"]
+                        "color": NOIR_THEME["risk_high"] if churn_pct >= 50 else NOIR_THEME["accent_primary"]
                     },
                     "steps": [
                         {"range": [0, 30], "color": "rgba(82, 163, 120, 0.25)"},
@@ -155,7 +155,7 @@ def _render_prediction_outcome(
                         {"range": [60, 100], "color": "rgba(209, 102, 102, 0.25)"},
                     ],
                     "threshold": {
-                        "line": {"color": NOIR_THEME["champagne"], "width": 3},
+                        "line": {"color": NOIR_THEME["accent_soft"], "width": 3},
                         "thickness": 0.75,
                         "value": 50,
                     },

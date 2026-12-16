@@ -192,8 +192,8 @@ def render_risk_segmentation(
             barmode="stack",
             opacity=0.88,
         )
-        fig_hist.add_vline(x=low_threshold, line_dash="dash", line_color=NOIR_THEME["champagne"])
-        fig_hist.add_vline(x=high_threshold, line_dash="dash", line_color=NOIR_THEME["champagne"])
+        fig_hist.add_vline(x=low_threshold, line_dash="dash", line_color=NOIR_THEME["accent_soft"])
+        fig_hist.add_vline(x=high_threshold, line_dash="dash", line_color=NOIR_THEME["accent_soft"])
         st.plotly_chart(fig_hist, width="stretch")
 
     # 3. Filtered Customer List + Pagination
@@ -225,7 +225,7 @@ def render_risk_segmentation(
         )
     with p_lbl:
         st.markdown(
-            f"<div style='text-align:center; padding-top:0.45rem; color:#E5D3A1; font-size:0.86rem;'>"
+            f"<div style='text-align:center; padding-top:0.45rem; color:{NOIR_THEME['accent_soft']}; font-size:0.86rem;'>"
             f"Page {seg_page_info['page']} / {seg_page_info['total_pages']}</div>",
             unsafe_allow_html=True,
         )

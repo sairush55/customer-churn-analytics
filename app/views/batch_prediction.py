@@ -8,6 +8,7 @@ import streamlit as st
 logger = logging.getLogger("churn_analytics")
 
 from app.theme import (
+    NOIR_THEME,
     render_active_dataset_banner,
     render_workspace_header,
     style_prediction_results_table,
@@ -95,7 +96,7 @@ def _render_pagination_bar(key_prefix: str, page_info: Dict[str, int]) -> None:
 
     with c_page:
         st.markdown(
-            f"<div style='text-align:center; padding-top:0.45rem; color:#E5D3A1; font-size:0.86rem;'>"
+            f"<div style='text-align:center; padding-top:0.45rem; color:{NOIR_THEME['accent_soft']}; font-size:0.86rem;'>"
             f"Page {page_info['page']} / {page_info['total_pages']}</div>",
             unsafe_allow_html=True,
         )

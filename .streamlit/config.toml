@@ -5,6 +5,6 @@ maxUploadSize = 50
 base = "dark"
 backgroundColor = "#0C0D11"
 secondaryBackgroundColor = "#14161D"
-primaryColor = "#C8A24A"
+primaryColor = "#3B82F6"
 textColor = "#F4F1EA"
 font = "sans serif"

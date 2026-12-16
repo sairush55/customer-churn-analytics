@@ -17,7 +17,7 @@ from src.schema import TARGET_COLUMN
 
 
 CHURN_COLORS = {"No": NOIR_THEME["risk_low"], "Yes": NOIR_THEME["risk_high"]}
-COMPARE_COLORS = {"Actual Labels": NOIR_THEME["gold_primary"], "Model Predictions": "#6BA4D9"}
+COMPARE_COLORS = {"Actual Labels": "#CBD5E1", "Model Predictions": NOIR_THEME["accent_primary"]}
 RISK_COLORS = {
     "Low Risk": NOIR_THEME["risk_low"],
     "Medium Risk": NOIR_THEME["risk_medium"],

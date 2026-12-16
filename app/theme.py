@@ -1,4 +1,4 @@
-"""Centralized Noir + Gold visual theme and reusable UI components."""
+"""Centralized Noir + Cobalt Blue visual theme and reusable UI components."""
 
 import html
 from typing import Dict, Optional, Sequence
@@ -10,17 +10,27 @@ import streamlit as st
 from src.inference import format_file_size
 
 
-# Noir + Gold color palette (muted metallic gold + champagne on charcoal/graphite)
+# Noir + Cobalt Blue color palette (cobalt/sapphire blue accents on dark charcoal/graphite)
 NOIR_THEME: Dict[str, str] = {
     "bg_primary": "#0C0D11",
     "bg_surface": "#14161D",
     "bg_elevated": "#1B1E27",
     "border_subtle": "#292D3A",
-    "border_gold": "rgba(200, 162, 74, 0.35)",
-    "gold_primary": "#C8A24A",
-    "gold_hover": "#B58F3B",
-    "champagne": "#E5D3A1",
-    "button_text_dark": "#171717",
+    "border_accent": "rgba(59, 130, 246, 0.42)",
+    "accent_primary": "#3B82F6",
+    "accent_button": "#2563EB",
+    "accent_button_hover": "#1D4ED8",
+    "accent_soft": "#93C5FD",
+    "button_text": "#FFFFFF",
+    "disabled_bg": "#192030",
+    "disabled_border": "#33415C",
+    "disabled_text": "#B8CBE8",
+    # Backwards-compatible aliases
+    "border_gold": "rgba(59, 130, 246, 0.42)",
+    "gold_primary": "#3B82F6",
+    "gold_hover": "#1D4ED8",
+    "champagne": "#93C5FD",
+    "button_text_dark": "#FFFFFF",
     "text_primary": "#F4F1EA",
     "text_secondary": "#A1A7B3",
     "risk_high": "#D16666",
@@ -33,7 +43,7 @@ NOIR_THEME: Dict[str, str] = {
 
 
 def inject_noir_gold_css() -> None:
-    """Inject centralized Noir + Gold styling across the Streamlit workspace."""
+    """Inject centralized Noir + Cobalt Blue styling across the Streamlit workspace."""
     t = NOIR_THEME
     st.markdown(
         f"""
@@ -108,21 +118,21 @@ def inject_noir_gold_css() -> None:
             color: {t["text_primary"]} !important;
         }}
 
-        /* Noir + Gold drag-and-drop uploader */
+        /* Noir + Cobalt Blue drag-and-drop uploader */
         [data-testid="stFileUploaderDropzone"] {{
             background-color: {t["bg_surface"]};
-            border: 1.5px dashed {t["border_gold"]};
+            border: 1.5px dashed {t["border_accent"]};
             border-radius: 12px;
             padding: 1.4rem 1.25rem;
             transition: border-color 0.2s ease, background-color 0.2s ease;
         }}
         [data-testid="stFileUploaderDropzone"]:hover,
         [data-testid="stFileUploaderDropzone"]:focus-within {{
-            border-color: {t["gold_primary"]};
+            border-color: {t["accent_primary"]};
             background-color: {t["bg_elevated"]};
         }}
 
-        /* Primary buttons & ALL download buttons in muted metallic gold with #171717 text */
+        /* Primary buttons & ALL download buttons in royal cobalt blue with #FFFFFF text */
         .stButton > button[kind="primary"],
         .stDownloadButton button,
         .stDownloadButton > button,
@@ -130,9 +140,9 @@ def inject_noir_gold_css() -> None:
         .stDownloadButton button[kind="secondary"],
         button[data-testid="stBaseButton-primary"],
         button[data-testid="stBaseButton-primaryFormSubmit"] {{
-            background-color: {t["gold_primary"]} !important;
-            color: {t["button_text_dark"]} !important;
-            border: 1px solid {t["gold_primary"]} !important;
+            background-color: {t["accent_button"]} !important;
+            color: {t["button_text"]} !important;
+            border: 1px solid {t["accent_primary"]} !important;
             font-weight: 700 !important;
             font-size: 0.94rem !important;
             line-height: 1.3 !important;
@@ -149,7 +159,7 @@ def inject_noir_gold_css() -> None:
         .stDownloadButton button[kind="secondary"] *,
         button[data-testid="stBaseButton-primary"] *,
         button[data-testid="stBaseButton-primaryFormSubmit"] * {{
-            color: {t["button_text_dark"]} !important;
+            color: {t["button_text"]} !important;
             font-weight: 700 !important;
             font-size: 0.94rem !important;
             line-height: 1.3 !important;
@@ -161,57 +171,68 @@ def inject_noir_gold_css() -> None:
         .stDownloadButton button[kind="secondary"]:hover,
         button[data-testid="stBaseButton-primary"]:hover,
         button[data-testid="stBaseButton-primaryFormSubmit"]:hover {{
-            background-color: {t["champagne"]} !important;
-            border-color: {t["champagne"]} !important;
-            color: {t["button_text_dark"]} !important;
+            background-color: {t["accent_button_hover"]} !important;
+            border-color: {t["accent_soft"]} !important;
+            color: {t["button_text"]} !important;
         }}
         .stButton > button[kind="primary"]:hover *,
         .stDownloadButton button:hover *,
         .stDownloadButton > button:hover *,
         button[data-testid="stBaseButton-primary"]:hover *,
         button[data-testid="stBaseButton-primaryFormSubmit"]:hover * {{
-            color: {t["button_text_dark"]} !important;
+            color: {t["button_text"]} !important;
         }}
         .stButton > button:not([kind="primary"]),
         button[data-testid="stBaseButton-secondary"]:not(.stDownloadButton button) {{
             background-color: {t["bg_elevated"]} !important;
-            color: {t["champagne"]} !important;
-            border: 1px solid {t["border_gold"]} !important;
+            color: {t["accent_soft"]} !important;
+            border: 1px solid {t["border_accent"]} !important;
             border-radius: 8px;
             font-size: 0.92rem !important;
             font-weight: 600 !important;
         }}
         .stButton > button:not([kind="primary"]) *,
         button[data-testid="stBaseButton-secondary"]:not(.stDownloadButton button) * {{
-            color: {t["champagne"]} !important;
+            color: {t["accent_soft"]} !important;
             font-weight: 600 !important;
         }}
         .stButton > button:not([kind="primary"]):hover,
         button[data-testid="stBaseButton-secondary"]:not(.stDownloadButton button):hover {{
-            border-color: {t["gold_primary"]} !important;
-            background-color: #222633 !important;
+            border-color: {t["accent_primary"]} !important;
+            background-color: #1F2637 !important;
             color: {t["text_primary"]} !important;
         }}
-        /* Dropzone upload action sits in gold after secondary rules so specificity wins */
-        [data-testid="stFileUploaderDropzone"] button,
-        [data-testid="stFileUploaderDropzone"] button[data-testid="stBaseButton-secondary"],
-        [data-testid="stFileUploaderDropzone"] button *,
-        [data-testid="stFileUploaderDropzone"] button[data-testid="stBaseButton-secondary"] * {{
-            background-color: {t["gold_primary"]} !important;
-            color: {t["button_text_dark"]} !important;
+        /* Dropzone upload action sits in blue after secondary rules; specificity beats :not(.stDownloadButton button) cleanly */
+        body [data-testid="stFileUploaderDropzone"] button,
+        body [data-testid="stFileUploaderDropzone"] button[data-testid="stBaseButton-secondary"] {{
+            background-color: {t["accent_button"]} !important;
+            color: {t["button_text"]} !important;
+            border: 1px solid {t["accent_primary"]} !important;
+            font-weight: 700 !important;
+            font-size: 0.94rem !important;
+            border-radius: 8px !important;
+            padding: 0.45rem 1.05rem !important;
+        }}
+        body [data-testid="stFileUploaderDropzone"] button *,
+        body [data-testid="stFileUploaderDropzone"] button[data-testid="stBaseButton-secondary"] * {{
+            background-color: transparent !important;
+            color: {t["button_text"]} !important;
             border: none !important;
             font-weight: 700 !important;
             font-size: 0.94rem !important;
-            border-radius: 8px;
         }}
-        [data-testid="stFileUploaderDropzone"] button:hover,
-        [data-testid="stFileUploaderDropzone"] button[data-testid="stBaseButton-secondary"]:hover,
-        [data-testid="stFileUploaderDropzone"] button:hover *,
-        [data-testid="stFileUploaderDropzone"] button[data-testid="stBaseButton-secondary"]:hover * {{
-            background-color: {t["champagne"]} !important;
-            color: {t["button_text_dark"]} !important;
+        body [data-testid="stFileUploaderDropzone"] button:hover,
+        body [data-testid="stFileUploaderDropzone"] button[data-testid="stBaseButton-secondary"]:hover {{
+            background-color: {t["accent_button_hover"]} !important;
+            border-color: {t["accent_soft"]} !important;
+            color: {t["button_text"]} !important;
         }}
-        /* Accessible disabled state: clearly distinct from active gold while keeping text readable */
+        body [data-testid="stFileUploaderDropzone"] button:hover *,
+        body [data-testid="stFileUploaderDropzone"] button[data-testid="stBaseButton-secondary"]:hover * {{
+            background-color: transparent !important;
+            color: {t["button_text"]} !important;
+        }}
+        /* Accessible disabled state: clearly distinct from active blue while keeping text readable */
         .stDownloadButton button:disabled,
         .stDownloadButton button[disabled],
         .stDownloadButton > button:disabled,
@@ -220,9 +241,9 @@ def inject_noir_gold_css() -> None:
         .stButton > button[disabled],
         button[data-testid="stBaseButton-primary"]:disabled,
         button[data-testid="stBaseButton-secondary"]:disabled {{
-            background-color: #2A2822 !important;
-            border: 1px solid #6E5E35 !important;
-            color: #E0D0A8 !important;
+            background-color: {t["disabled_bg"]} !important;
+            border: 1px solid {t["disabled_border"]} !important;
+            color: {t["disabled_text"]} !important;
             opacity: 0.92 !important;
             cursor: not-allowed !important;
         }}
@@ -232,14 +253,14 @@ def inject_noir_gold_css() -> None:
         .stDownloadButton > button[disabled] *,
         .stButton > button:disabled *,
         .stButton > button[disabled] * {{
-            color: #E0D0A8 !important;
+            color: {t["disabled_text"]} !important;
             background-color: transparent !important;
         }}
         .stButton > button:focus-visible,
         .stDownloadButton button:focus-visible,
         .stDownloadButton > button:focus-visible,
         input:focus-visible {{
-            outline: 2px solid {t["champagne"]} !important;
+            outline: 2px solid {t["accent_soft"]} !important;
             outline-offset: 2px;
         }}
 
@@ -265,7 +286,7 @@ def inject_noir_gold_css() -> None:
             border-color: {t["gold_primary"]};
         }}
 
-        /* Custom Noir + Gold workspace components (minimal & uncluttered) */
+        /* Custom Noir + Cobalt Blue workspace components (minimal & uncluttered) */
         .noir-header {{
             background-color: {t["bg_surface"]};
             border: 1px solid {t["border_subtle"]};
@@ -497,7 +518,7 @@ def render_onboarding_stepper(current_step: int) -> None:
 
 
 def render_section_header(title: str, subtitle: str = "") -> None:
-    """Render a restrained Noir + Gold section divider header."""
+    """Render a restrained Noir + Cobalt Blue section divider header."""
     safe_title = html.escape(title)
     sub_html = f'<p class="noir-section-sub">{html.escape(subtitle)}</p>' if subtitle else ""
     st.markdown(
@@ -543,7 +564,7 @@ def render_upload_metadata_strip(
 
 
 def style_prediction_results_table(display_df: pd.DataFrame):
-    """Apply Noir + Gold risk indicator colors and numeric formatting to results table."""
+    """Apply Noir + Cobalt Blue risk indicator colors and numeric formatting to results table."""
     t = NOIR_THEME
 
     def _risk_cell_style(val: object) -> str:
@@ -651,7 +672,7 @@ def build_binned_distribution_figure(
                 y=heights,
                 width=width,
                 name=grp,
-                marker_color=color_map.get(grp, NOIR_THEME["gold_primary"]),
+                marker_color=color_map.get(grp, NOIR_THEME["accent_primary"]),
                 opacity=opacity,
             )
         )
