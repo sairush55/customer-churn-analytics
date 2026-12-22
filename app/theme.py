@@ -1,4 +1,4 @@
-"""Centralized Noir + Cobalt Blue visual theme and reusable UI components."""
+"""Centralized Clean Light + Cobalt Blue visual theme and reusable UI components."""
 
 import html
 from typing import Dict, Optional, Sequence
@@ -10,129 +10,145 @@ import streamlit as st
 from src.inference import format_file_size
 
 
-# Noir + Cobalt Blue color palette (cobalt/sapphire blue accents on dark charcoal/graphite)
+# Clean Light Slate + Cobalt Blue palette (high contrast, approachable SaaS styling)
 NOIR_THEME: Dict[str, str] = {
-    "bg_primary": "#0C0D11",
-    "bg_surface": "#14161D",
-    "bg_elevated": "#1B1E27",
-    "border_subtle": "#292D3A",
-    "border_accent": "rgba(59, 130, 246, 0.42)",
-    "accent_primary": "#3B82F6",
+    "bg_primary": "#F8FAFC",
+    "bg_surface": "#FFFFFF",
+    "bg_elevated": "#F1F5F9",
+    "border_subtle": "#E2E8F0",
+    "border_accent": "rgba(37, 99, 235, 0.32)",
+    "accent_primary": "#2563EB",
     "accent_button": "#2563EB",
     "accent_button_hover": "#1D4ED8",
-    "accent_soft": "#93C5FD",
+    "accent_soft": "#1D4ED8",
+    "accent_tint": "#EFF6FF",
     "button_text": "#FFFFFF",
-    "disabled_bg": "#192030",
-    "disabled_border": "#33415C",
-    "disabled_text": "#B8CBE8",
+    "disabled_bg": "#E2E8F0",
+    "disabled_border": "#CBD5E1",
+    "disabled_text": "#64748B",
     # Backwards-compatible aliases
-    "border_gold": "rgba(59, 130, 246, 0.42)",
-    "gold_primary": "#3B82F6",
+    "border_gold": "rgba(37, 99, 235, 0.32)",
+    "gold_primary": "#2563EB",
     "gold_hover": "#1D4ED8",
-    "champagne": "#93C5FD",
+    "champagne": "#1D4ED8",
     "button_text_dark": "#FFFFFF",
-    "text_primary": "#F4F1EA",
-    "text_secondary": "#A1A7B3",
-    "risk_high": "#D16666",
-    "risk_high_bg": "rgba(209, 102, 102, 0.14)",
-    "risk_medium": "#D49A42",
-    "risk_medium_bg": "rgba(212, 154, 66, 0.14)",
-    "risk_low": "#52A378",
-    "risk_low_bg": "rgba(82, 163, 120, 0.14)",
+    "text_primary": "#0F172A",
+    "text_secondary": "#475569",
+    "risk_high": "#DC2626",
+    "risk_high_bg": "rgba(220, 38, 38, 0.10)",
+    "risk_medium": "#D97706",
+    "risk_medium_bg": "rgba(217, 119, 6, 0.10)",
+    "risk_low": "#16A34A",
+    "risk_low_bg": "rgba(22, 163, 74, 0.10)",
 }
 
 
 def inject_noir_gold_css() -> None:
-    """Inject centralized Noir + Cobalt Blue styling across the Streamlit workspace."""
+    """Inject centralized Clean Light + Cobalt Blue SaaS styling without left sidebar."""
     t = NOIR_THEME
     st.markdown(
         f"""
         <style>
-        /* App background & typography */
+        /* Hide left sidebar & decorative bar cleanly; clear fixed Streamlit top toolbar */
+        section[data-testid="stSidebar"],
+        [data-testid="stSidebarCollapsedControl"],
+        div[data-testid="stDecoration"] {{
+            display: none !important;
+        }}
+        header[data-testid="stHeader"] {{
+            background-color: rgba(248, 250, 252, 0.92) !important;
+            backdrop-filter: blur(6px);
+        }}
+
+        /* App canvas & refined typography */
         .stApp {{
             background-color: {t["bg_primary"]};
             color: {t["text_primary"]};
         }}
         .block-container {{
-            padding-top: 1.5rem;
+            padding-top: 4.25rem !important;
             padding-bottom: 2.5rem;
+            max-width: 1280px;
         }}
         h1, h2, h3, h4 {{
             color: {t["text_primary"]};
-            letter-spacing: -0.01em;
+            letter-spacing: -0.015em;
         }}
         .stCaption, .stCaption p, [data-testid="stCaptionContainer"] p {{
             color: {t["text_secondary"]} !important;
         }}
         [data-testid="stWidgetLabel"] p, [data-testid="stWidgetLabel"] label {{
-            color: {t["champagne"]};
-            font-weight: 500;
+            color: {t["text_primary"]};
+            font-weight: 600;
+            font-size: 0.88rem;
         }}
 
-        /* Sidebar surface & highlighted active navigation item */
-        section[data-testid="stSidebar"] {{
-            background-color: {t["bg_surface"]};
-            border-right: 1px solid {t["border_subtle"]};
+        /* Crisp horizontal segmented navigation & mode tabs (st.segmented_control) */
+        div[data-testid="stButtonGroup"] {{
+            margin-bottom: 0.45rem;
         }}
-        section[data-testid="stSidebar"] h1,
-        section[data-testid="stSidebar"] h2,
-        section[data-testid="stSidebar"] strong {{
-            color: {t["champagne"]};
+        [data-testid="stBaseButton-segmented_control"] {{
+            background-color: {t["bg_surface"]} !important;
+            color: {t["text_secondary"]} !important;
+            border: 1px solid {t["border_subtle"]} !important;
+            font-weight: 500 !important;
+            font-size: 0.9rem !important;
+            border-radius: 9px !important;
+            padding: 0.48rem 0.9rem !important;
         }}
-        section[data-testid="stSidebar"] div[role="radiogroup"] {{
-            gap: 0.25rem;
+        [data-testid="stBaseButton-segmented_control"]:hover {{
+            background-color: {t["bg_elevated"]} !important;
+            color: {t["text_primary"]} !important;
+            border-color: {t["border_subtle"]} !important;
         }}
-        section[data-testid="stSidebar"] div[role="radiogroup"] label {{
-            border-radius: 8px;
-            padding: 0.42rem 0.65rem;
-            border-left: 2px solid transparent;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
+        [data-testid="stBaseButton-segmented_controlActive"] {{
+            background-color: {t["accent_button"]} !important;
+            color: {t["button_text"]} !important;
+            border: 1px solid {t["accent_button"]} !important;
+            font-weight: 600 !important;
+            font-size: 0.9rem !important;
+            border-radius: 9px !important;
+            padding: 0.48rem 0.9rem !important;
         }}
-        section[data-testid="stSidebar"] div[role="radiogroup"] label:hover {{
-            background-color: {t["bg_elevated"]};
-        }}
-        section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {{
-            background-color: {t["bg_elevated"]};
-            border-left: 3px solid {t["gold_primary"]};
-        }}
-        section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) p {{
-            color: {t["champagne"]} !important;
+        [data-testid="stBaseButton-segmented_controlActive"] * {{
+            color: {t["button_text"]} !important;
             font-weight: 600 !important;
         }}
 
-        /* Metric cards (clean alignment & restrained height) */
+        /* Metric cards (clean white elevation & consistent sizing) */
         div[data-testid="stMetric"] {{
             background-color: {t["bg_surface"]};
             border: 1px solid {t["border_subtle"]};
-            border-top: 2px solid {t["border_gold"]};
-            border-radius: 10px;
-            padding: 0.8rem 0.95rem;
-            min-height: 112px;
+            border-top: 3px solid {t["accent_primary"]};
+            border-radius: 12px;
+            padding: 0.85rem 1rem;
+            min-height: 110px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
         }}
         div[data-testid="stMetricLabel"] p {{
             color: {t["text_secondary"]} !important;
             font-size: 0.82rem;
-            font-weight: 500;
+            font-weight: 600;
         }}
         div[data-testid="stMetricValue"] {{
             color: {t["text_primary"]} !important;
         }}
 
-        /* Noir + Cobalt Blue drag-and-drop uploader */
+        /* Clean drag-and-drop CSV uploader */
         [data-testid="stFileUploaderDropzone"] {{
-            background-color: {t["bg_surface"]};
-            border: 1.5px dashed {t["border_accent"]};
+            background-color: {t["bg_primary"]};
+            border: 1.5px dashed rgba(37, 99, 235, 0.45);
             border-radius: 12px;
-            padding: 1.4rem 1.25rem;
+            padding: 1.25rem 1.1rem;
             transition: border-color 0.2s ease, background-color 0.2s ease;
         }}
         [data-testid="stFileUploaderDropzone"]:hover,
         [data-testid="stFileUploaderDropzone"]:focus-within {{
             border-color: {t["accent_primary"]};
-            background-color: {t["bg_elevated"]};
+            background-color: {t["accent_tint"]};
         }}
 
-        /* Primary buttons & ALL download buttons in royal cobalt blue with #FFFFFF text */
+        /* Primary buttons & ALL download buttons in vibrant cobalt blue (#2563EB) with crisp white (#FFFFFF) text */
         .stButton > button[kind="primary"],
         .stDownloadButton button,
         .stDownloadButton > button,
@@ -142,11 +158,12 @@ def inject_noir_gold_css() -> None:
         button[data-testid="stBaseButton-primaryFormSubmit"] {{
             background-color: {t["accent_button"]} !important;
             color: {t["button_text"]} !important;
-            border: 1px solid {t["accent_primary"]} !important;
-            font-weight: 700 !important;
+            border: 1px solid {t["accent_button"]} !important;
+            font-weight: 600 !important;
             font-size: 0.94rem !important;
             line-height: 1.3 !important;
-            border-radius: 8px;
+            border-radius: 9px;
+            box-shadow: 0 1px 2px rgba(37, 99, 235, 0.18);
             display: inline-flex !important;
             align-items: center !important;
             justify-content: center !important;
@@ -160,7 +177,7 @@ def inject_noir_gold_css() -> None:
         button[data-testid="stBaseButton-primary"] *,
         button[data-testid="stBaseButton-primaryFormSubmit"] * {{
             color: {t["button_text"]} !important;
-            font-weight: 700 !important;
+            font-weight: 600 !important;
             font-size: 0.94rem !important;
             line-height: 1.3 !important;
         }}
@@ -172,7 +189,7 @@ def inject_noir_gold_css() -> None:
         button[data-testid="stBaseButton-primary"]:hover,
         button[data-testid="stBaseButton-primaryFormSubmit"]:hover {{
             background-color: {t["accent_button_hover"]} !important;
-            border-color: {t["accent_soft"]} !important;
+            border-color: {t["accent_button_hover"]} !important;
             color: {t["button_text"]} !important;
         }}
         .stButton > button[kind="primary"]:hover *,
@@ -182,35 +199,43 @@ def inject_noir_gold_css() -> None:
         button[data-testid="stBaseButton-primaryFormSubmit"]:hover * {{
             color: {t["button_text"]} !important;
         }}
+
+        /* Secondary utility buttons (clean white slate with crisp dark text) */
         .stButton > button:not([kind="primary"]),
         button[data-testid="stBaseButton-secondary"]:not(.stDownloadButton button) {{
-            background-color: {t["bg_elevated"]} !important;
-            color: {t["accent_soft"]} !important;
-            border: 1px solid {t["border_accent"]} !important;
-            border-radius: 8px;
+            background-color: {t["bg_surface"]} !important;
+            color: {t["text_primary"]} !important;
+            border: 1px solid {t["border_subtle"]} !important;
+            border-radius: 9px;
             font-size: 0.92rem !important;
             font-weight: 600 !important;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
         }}
         .stButton > button:not([kind="primary"]) *,
         button[data-testid="stBaseButton-secondary"]:not(.stDownloadButton button) * {{
-            color: {t["accent_soft"]} !important;
+            color: {t["text_primary"]} !important;
             font-weight: 600 !important;
         }}
         .stButton > button:not([kind="primary"]):hover,
         button[data-testid="stBaseButton-secondary"]:not(.stDownloadButton button):hover {{
             border-color: {t["accent_primary"]} !important;
-            background-color: #1F2637 !important;
-            color: {t["text_primary"]} !important;
+            background-color: {t["accent_tint"]} !important;
+            color: {t["accent_soft"]} !important;
         }}
-        /* Dropzone upload action sits in blue after secondary rules; specificity beats :not(.stDownloadButton button) cleanly */
+        .stButton > button:not([kind="primary"]):hover *,
+        button[data-testid="stBaseButton-secondary"]:not(.stDownloadButton button):hover * {{
+            color: {t["accent_soft"]} !important;
+        }}
+
+        /* Dropzone Browse/Upload button in cobalt blue with transparent child spans */
         body [data-testid="stFileUploaderDropzone"] button,
         body [data-testid="stFileUploaderDropzone"] button[data-testid="stBaseButton-secondary"] {{
             background-color: {t["accent_button"]} !important;
             color: {t["button_text"]} !important;
-            border: 1px solid {t["accent_primary"]} !important;
-            font-weight: 700 !important;
+            border: 1px solid {t["accent_button"]} !important;
+            font-weight: 600 !important;
             font-size: 0.94rem !important;
-            border-radius: 8px !important;
+            border-radius: 9px !important;
             padding: 0.45rem 1.05rem !important;
         }}
         body [data-testid="stFileUploaderDropzone"] button *,
@@ -218,13 +243,13 @@ def inject_noir_gold_css() -> None:
             background-color: transparent !important;
             color: {t["button_text"]} !important;
             border: none !important;
-            font-weight: 700 !important;
+            font-weight: 600 !important;
             font-size: 0.94rem !important;
         }}
         body [data-testid="stFileUploaderDropzone"] button:hover,
         body [data-testid="stFileUploaderDropzone"] button[data-testid="stBaseButton-secondary"]:hover {{
             background-color: {t["accent_button_hover"]} !important;
-            border-color: {t["accent_soft"]} !important;
+            border-color: {t["accent_button_hover"]} !important;
             color: {t["button_text"]} !important;
         }}
         body [data-testid="stFileUploaderDropzone"] button:hover *,
@@ -232,7 +257,8 @@ def inject_noir_gold_css() -> None:
             background-color: transparent !important;
             color: {t["button_text"]} !important;
         }}
-        /* Accessible disabled state: clearly distinct from active blue while keeping text readable */
+
+        /* Accessible disabled state: clearly distinct light slate while keeping text readable */
         .stDownloadButton button:disabled,
         .stDownloadButton button[disabled],
         .stDownloadButton > button:disabled,
@@ -246,6 +272,7 @@ def inject_noir_gold_css() -> None:
             color: {t["disabled_text"]} !important;
             opacity: 0.92 !important;
             cursor: not-allowed !important;
+            box-shadow: none !important;
         }}
         .stDownloadButton button:disabled *,
         .stDownloadButton button[disabled] *,
@@ -260,7 +287,7 @@ def inject_noir_gold_css() -> None:
         .stDownloadButton button:focus-visible,
         .stDownloadButton > button:focus-visible,
         input:focus-visible {{
-            outline: 2px solid {t["accent_soft"]} !important;
+            outline: 2px solid {t["accent_primary"]} !important;
             outline-offset: 2px;
         }}
 
@@ -275,7 +302,7 @@ def inject_noir_gold_css() -> None:
             }}
         }}
 
-        /* Inputs, selects & containers */
+        /* Inputs, selects & expanders */
         div[data-baseweb="input"] > div,
         div[data-baseweb="select"] > div {{
             background-color: {t["bg_surface"]};
@@ -283,15 +310,99 @@ def inject_noir_gold_css() -> None:
         }}
         div[data-baseweb="input"] > div:focus-within,
         div[data-baseweb="select"] > div:focus-within {{
-            border-color: {t["gold_primary"]};
+            border-color: {t["accent_primary"]};
+        }}
+        div[data-testid="stExpander"] {{
+            background-color: {t["bg_surface"]};
+            border: 1px solid {t["border_subtle"]};
+            border-radius: 10px;
         }}
 
-        /* Custom Noir + Cobalt Blue workspace components (minimal & uncluttered) */
+        /* Clean Light SaaS headers, opening cards, and status strips */
+        .opening-hero {{
+            text-align: center;
+            padding: 1.1rem 0.5rem 0.85rem 0.5rem;
+            max-width: 720px;
+            margin: 0 auto;
+        }}
+        .opening-badge {{
+            display: inline-block;
+            background-color: {t["accent_tint"]};
+            color: {t["accent_soft"]};
+            border: 1px solid {t["border_accent"]};
+            border-radius: 999px;
+            padding: 0.25rem 0.8rem;
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-bottom: 0.55rem;
+        }}
+        .opening-title {{
+            color: {t["text_primary"]};
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 0;
+            line-height: 1.2;
+        }}
+        .opening-sub {{
+            color: {t["text_secondary"]};
+            font-size: 1rem;
+            margin: 0.45rem 0 0 0;
+        }}
+        .opening-option-head {{
+            border-bottom: 1px solid {t["border_subtle"]};
+            padding-bottom: 0.65rem;
+            margin-bottom: 0.75rem;
+        }}
+        .opening-option-tag {{
+            display: inline-block;
+            background-color: {t["accent_tint"]};
+            color: {t["accent_soft"]};
+            border-radius: 6px;
+            padding: 0.18rem 0.55rem;
+            font-size: 0.74rem;
+            font-weight: 700;
+            margin-bottom: 0.35rem;
+        }}
+        .opening-option-title {{
+            color: {t["text_primary"]};
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: 0;
+        }}
+        .opening-option-desc {{
+            color: {t["text_secondary"]};
+            font-size: 0.9rem;
+            margin: 0.25rem 0 0 0;
+        }}
+        .topbar-brand {{
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.65rem;
+            padding-top: 0.2rem;
+        }}
+        .topbar-title {{
+            color: {t["text_primary"]};
+            font-size: 1.18rem;
+            font-weight: 800;
+            letter-spacing: -0.015em;
+        }}
+        .topbar-pill {{
+            background-color: {t["accent_tint"]};
+            border: 1px solid {t["border_accent"]};
+            color: {t["accent_soft"]};
+            border-radius: 999px;
+            padding: 0.22rem 0.75rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }}
         .noir-header {{
             background-color: {t["bg_surface"]};
             border: 1px solid {t["border_subtle"]};
-            border-left: 3px solid {t["gold_primary"]};
-            border-radius: 10px;
+            border-left: 4px solid {t["accent_primary"]};
+            border-radius: 12px;
             padding: 0.9rem 1.2rem;
             margin-bottom: 0.9rem;
             display: flex;
@@ -299,18 +410,19 @@ def inject_noir_gold_css() -> None:
             justify-content: space-between;
             align-items: center;
             gap: 0.75rem;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
         }}
         .noir-header-eyebrow {{
-            color: {t["gold_primary"]};
+            color: {t["accent_primary"]};
             font-size: 0.7rem;
-            font-weight: 600;
-            letter-spacing: 0.1em;
+            font-weight: 700;
+            letter-spacing: 0.08em;
             text-transform: uppercase;
             margin-bottom: 0.15rem;
         }}
         .noir-header-title {{
             color: {t["text_primary"]};
-            font-size: 1.45rem;
+            font-size: 1.4rem;
             font-weight: 700;
             margin: 0;
             line-height: 1.2;
@@ -320,59 +432,14 @@ def inject_noir_gold_css() -> None:
             font-size: 0.9rem;
             margin: 0.2rem 0 0 0;
         }}
-        .noir-sidebar-card {{
-            background-color: {t["bg_elevated"]};
-            border: 1px solid {t["border_subtle"]};
-            border-radius: 8px;
-            padding: 0.65rem 0.75rem;
-            margin-bottom: 0.6rem;
-        }}
-        .noir-sidebar-label {{
-            color: {t["text_secondary"]};
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-        }}
-        .noir-sidebar-val {{
-            color: {t["text_primary"]};
-            font-size: 0.86rem;
-            font-weight: 600;
-            word-break: break-word;
-            margin-bottom: 0.25rem;
-        }}
-        .noir-stepper {{
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 0.65rem;
-            margin: 0.5rem 0 1rem 0;
-        }}
-        .noir-step {{
-            background-color: {t["bg_surface"]};
-            border: 1px solid {t["border_subtle"]};
-            border-radius: 8px;
-            padding: 0.55rem 0.75rem;
-            font-size: 0.84rem;
-            color: {t["text_secondary"]};
-        }}
-        .noir-step-active {{
-            background-color: {t["bg_elevated"]};
-            border: 1px solid {t["gold_primary"]};
-            color: {t["champagne"]};
-            font-weight: 600;
-        }}
-        .noir-step-done {{
-            background-color: {t["bg_surface"]};
-            border: 1px solid rgba(82, 163, 120, 0.45);
-            color: {t["risk_low"]};
-            font-weight: 600;
-        }}
         .noir-status-pill {{
             background-color: {t["bg_elevated"]};
-            border: 1px solid {t["border_gold"]};
+            border: 1px solid {t["border_subtle"]};
             border-radius: 999px;
-            padding: 0.4rem 0.85rem;
+            padding: 0.38rem 0.85rem;
             font-size: 0.82rem;
-            color: {t["champagne"]};
+            font-weight: 600;
+            color: {t["text_primary"]};
             white-space: nowrap;
         }}
         .noir-status-dot-ok {{
@@ -386,12 +453,12 @@ def inject_noir_gold_css() -> None:
         .noir-section-head {{
             border-bottom: 1px solid {t["border_subtle"]};
             padding-bottom: 0.4rem;
-            margin: 1.2rem 0 0.75rem 0;
+            margin: 1.15rem 0 0.75rem 0;
         }}
         .noir-section-head h3 {{
-            color: {t["champagne"]};
-            font-size: 1.1rem;
-            font-weight: 600;
+            color: {t["text_primary"]};
+            font-size: 1.08rem;
+            font-weight: 700;
             margin: 0;
         }}
         .noir-section-sub {{
@@ -403,12 +470,13 @@ def inject_noir_gold_css() -> None:
             background-color: {t["bg_surface"]};
             border: 1px solid {t["border_subtle"]};
             border-radius: 10px;
-            padding: 0.8rem 1rem;
-            margin: 0.65rem 0 1rem 0;
+            padding: 0.75rem 1rem;
+            margin: 0.55rem 0 0.95rem 0;
             display: flex;
             flex-wrap: wrap;
             gap: 1.5rem;
             align-items: center;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
         }}
         .noir-meta-item {{
             display: flex;
@@ -416,19 +484,20 @@ def inject_noir_gold_css() -> None:
         }}
         .noir-meta-label {{
             color: {t["text_secondary"]};
-            font-size: 0.72rem;
+            font-size: 0.7rem;
+            font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.06em;
         }}
         .noir-meta-val {{
             color: {t["text_primary"]};
-            font-size: 0.95rem;
+            font-size: 0.94rem;
             font-weight: 600;
         }}
         .noir-badge-ok {{
             color: {t["risk_low"]};
             background: {t["risk_low_bg"]};
-            border: 1px solid rgba(82, 163, 120, 0.35);
+            border: 1px solid rgba(22, 163, 74, 0.32);
             border-radius: 6px;
             padding: 0.2rem 0.55rem;
             font-size: 0.82rem;
@@ -437,7 +506,7 @@ def inject_noir_gold_css() -> None:
         .noir-badge-warn {{
             color: {t["risk_medium"]};
             background: {t["risk_medium_bg"]};
-            border: 1px solid rgba(212, 154, 66, 0.35);
+            border: 1px solid rgba(217, 119, 6, 0.32);
             border-radius: 6px;
             padding: 0.2rem 0.55rem;
             font-size: 0.82rem;
@@ -446,7 +515,7 @@ def inject_noir_gold_css() -> None:
         .noir-badge-err {{
             color: {t["risk_high"]};
             background: {t["risk_high_bg"]};
-            border: 1px solid rgba(209, 102, 102, 0.35);
+            border: 1px solid rgba(220, 38, 38, 0.32);
             border-radius: 6px;
             padding: 0.2rem 0.55rem;
             font-size: 0.82rem;
@@ -496,29 +565,12 @@ def render_workspace_header(
 
 
 def render_onboarding_stepper(current_step: int) -> None:
-    """Render a clear three-stage upload workflow indicator."""
-    steps = [
-        (1, "1. Upload CSV"),
-        (2, "2. Validate & Preview"),
-        (3, "3. Confirm & Process"),
-    ]
-    blocks = []
-    for num, label in steps:
-        if num < current_step:
-            cls = "noir-step noir-step-done"
-            prefix = "✓ "
-        elif num == current_step:
-            cls = "noir-step noir-step-active"
-            prefix = ""
-        else:
-            cls = "noir-step"
-            prefix = ""
-        blocks.append(f'<div class="{cls}">{prefix}{html.escape(label)}</div>')
-    st.markdown(f'<div class="noir-stepper">{"".join(blocks)}</div>', unsafe_allow_html=True)
+    """Retained helper for compatibility; intentionally minimal."""
+    return None
 
 
 def render_section_header(title: str, subtitle: str = "") -> None:
-    """Render a restrained Noir + Cobalt Blue section divider header."""
+    """Render a clean Light + Cobalt Blue section divider header."""
     safe_title = html.escape(title)
     sub_html = f'<p class="noir-section-sub">{html.escape(subtitle)}</p>' if subtitle else ""
     st.markdown(
@@ -557,14 +609,14 @@ def render_upload_metadata_strip(
         f"{size_item}"
         f'<div class="noir-meta-item"><span class="noir-meta-label">Data Records</span><span class="noir-meta-val">{row_count:,}</span></div>'
         f'<div class="noir-meta-item"><span class="noir-meta-label">Columns</span><span class="noir-meta-val">{col_count}</span></div>'
-        f'<div class="noir-meta-item"><span class="noir-meta-label">Validation Status</span><span class="{badge_cls}">{html.escape(status_label)}</span></div>'
+        f'<div class="noir-meta-item"><span class="noir-meta-label">Status</span><span class="{badge_cls}">{html.escape(status_label)}</span></div>'
         "</div>"
     )
     st.markdown(strip_html, unsafe_allow_html=True)
 
 
 def style_prediction_results_table(display_df: pd.DataFrame):
-    """Apply Noir + Cobalt Blue risk indicator colors and numeric formatting to results table."""
+    """Apply clean risk indicator colors and numeric formatting to results table."""
     t = NOIR_THEME
 
     def _risk_cell_style(val: object) -> str:
@@ -604,7 +656,7 @@ def style_prediction_results_table(display_df: pd.DataFrame):
 
 
 def render_active_dataset_banner(bundle: dict) -> None:
-    """Render a clean, lightweight active-dataset summary bar without technical clutter."""
+    """Render a compact active-dataset context bar inside analytical views."""
     name = str(bundle.get("dataset_name", "Unknown"))
     valid_rows = int(bundle.get("valid_rows", 0))
     total_rows = int(bundle.get("total_uploaded_rows", valid_rows))

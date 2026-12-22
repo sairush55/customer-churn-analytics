@@ -113,10 +113,11 @@ def test_batch_analytics_streamlit_view_handles_single_and_multi_row_batches() -
     """Redesigned Batch Analytics view should render cleanly via AppTest on 1-row and multi-row data."""
     from streamlit.testing.v1 import AppTest
 
-    # Verify empty initial state via main app navigation
+    # Verify default opening -> top-bar Batch navigation
     at = AppTest.from_file(str(PROJECT_ROOT / "app" / "streamlit_app.py"), default_timeout=60)
     at.run()
-    at.sidebar.radio[0].set_value("Batch Customer Prediction").run()
+    [b for b in at.button if b.label == "Use Default Dataset"][0].click().run()
+    [s for s in at.segmented_control if s.label == "Navigation"][0].set_value("Batch Customer Prediction").run()
     assert not at.exception
 
     # Verify view handles a 1-row scored bundle (min_tenure == max_tenure edge case)

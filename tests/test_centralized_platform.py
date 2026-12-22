@@ -140,14 +140,21 @@ def test_holdout_roc_curve_matches_metadata_auc() -> None:
 
 
 def test_onboarding_and_global_dataset_switching_via_apptest() -> None:
-    """Landing on Business Dashboard -> Replace Dataset -> Reset Confirmation -> all 5 sections."""
+    """Two-option Opening Page -> Default Dashboard -> Change Dataset -> Reset Confirmation -> Top Nav."""
     from streamlit.testing.v1 import AppTest
 
     at = AppTest.from_file(str(PROJECT_ROOT / "app" / "streamlit_app.py"), default_timeout=60)
     at.run()
     assert not at.exception
 
-    # Main landing page is Business Dashboard showing 4 executive KPIs for 7,043 customers
+    # Opening page presents ONLY Default Dataset or File Upload without left sidebar clutter
+    assert len(at.sidebar) == 0
+    assert len(at.file_uploader) == 1
+    default_btn = [b for b in at.button if b.label == "Use Default Dataset"][0]
+    default_btn.click().run()
+    assert not at.exception
+
+    # Enters Business Dashboard showing 4 executive KPIs for 7,043 customers
     assert len(at.metric) == 4
     assert any(m.value == "7,043" for m in at.metric)
 
@@ -167,33 +174,37 @@ def test_onboarding_and_global_dataset_switching_via_apptest() -> None:
     assert not at.exception
     assert any(m.value == "40" for m in at.metric)
 
-    # Batch Customer Prediction -> uses active dataset automatically with 3 KPIs + 1 download button
-    at.sidebar.radio[0].set_value("Batch Customer Prediction").run()
+    # Top-bar Batch Customer Prediction -> uses active dataset automatically with 3 KPIs + 1 download button
+    [s for s in at.segmented_control if s.label == "Navigation"][0].set_value("Batch Customer Prediction").run()
     assert not at.exception
     assert len(at.metric) == 3
     assert any(m.value == "40" for m in at.metric)
     assert len(at.file_uploader) == 0
 
-    # Replace Dataset opens 3-stage onboarding screen with Back to Dashboard control
-    replace_btn = [b for b in at.sidebar.button if b.label == "Replace Dataset"][0]
-    replace_btn.click().run()
+    # Change Dataset returns to the 2-option opening screen cleanly with Return button
+    change_btn = [b for b in at.button if b.label == "Change Dataset"][0]
+    change_btn.click().run()
     assert not at.exception
     assert len(at.file_uploader) == 1
-    assert any("Back to Dashboard" in b.label for b in at.button)
+    assert any("Return to Current Dashboard" in b.label for b in at.button)
+
+    back_btn = [b for b in at.button if "Return to Current Dashboard" in b.label][0]
+    back_btn.click().run()
+    assert not at.exception
 
     # Reset to Default requires explicit confirmation step (Cancel / Yes, Reset)
-    reset_btn = [b for b in at.sidebar.button if b.label == "Reset to Default"][0]
+    reset_btn = [b for b in at.button if b.label == "Reset to Default"][0]
     reset_btn.click().run()
     assert not at.exception
-    cancel_btn = [b for b in at.sidebar.button if b.label == "Cancel"][0]
+    cancel_btn = [b for b in at.button if b.label == "Cancel"][0]
     cancel_btn.click().run()
     assert not at.exception
     assert at.session_state["active_bundle"]["dataset_name"] == "custom_40.csv"
 
     # Confirmed Reset restores the built-in 7,043-customer Business Dashboard
-    reset_btn2 = [b for b in at.sidebar.button if b.label == "Reset to Default"][0]
+    reset_btn2 = [b for b in at.button if b.label == "Reset to Default"][0]
     reset_btn2.click().run()
-    yes_reset_btn = [b for b in at.sidebar.button if b.label == "Yes, Reset"][0]
+    yes_reset_btn = [b for b in at.button if b.label == "Yes, Reset"][0]
     yes_reset_btn.click().run()
     assert not at.exception
     assert at.session_state["active_bundle"]["source_type"] == "default"
@@ -201,14 +212,17 @@ def test_onboarding_and_global_dataset_switching_via_apptest() -> None:
 
 
 def test_theme_download_button_contrast_and_disabled_styles_present() -> None:
-    """Centralized CSS must enforce #FFFFFF text on cobalt-blue buttons and readable disabled state."""
+    """Centralized CSS must enforce #FFFFFF text on cobalt-blue buttons, readable disabled state, and hidden sidebar."""
     theme_text = (PROJECT_ROOT / "app" / "theme.py").read_text(encoding="utf-8")
     config_text = (PROJECT_ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8")
+    assert NOIR_THEME["bg_primary"] == "#F8FAFC"
     assert NOIR_THEME["button_text"] == "#FFFFFF"
     assert NOIR_THEME["accent_button"] == "#2563EB"
     assert NOIR_THEME["accent_button_hover"] == "#1D4ED8"
-    assert NOIR_THEME["disabled_text"] == "#B8CBE8"
-    assert 'primaryColor = "#3B82F6"' in config_text
+    assert NOIR_THEME["disabled_text"] == "#64748B"
+    assert 'base = "light"' in config_text
+    assert 'primaryColor = "#2563EB"' in config_text
+    assert 'section[data-testid="stSidebar"]' in theme_text
     assert ".stDownloadButton > button" in theme_text
     assert ".stDownloadButton > button:disabled" in theme_text
     assert "0.94rem" in theme_text
@@ -352,7 +366,7 @@ def test_all_five_views_share_active_custom_dataset_without_retraining() -> None
         "Customer Risk Segmentation",
         "Model Insights",
     ]:
-        at.sidebar.radio[0].set_value(page_name).run()
+        [s for s in at.segmented_control if s.label == "Navigation"][0].set_value(page_name).run()
         assert not at.exception, f"Exception on shared active bundle view {page_name}: {at.exception}"
         # Confirm every view sees the 40 active customers rather than falling back to 7,043
         banner_html = " ".join(m.value for m in at.markdown)

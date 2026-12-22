@@ -1,4 +1,4 @@
-"""Main Streamlit application with centralized dataset state and navigation."""
+"""Main Streamlit application with 2-option opening screen and clean top-bar navigation."""
 
 import gc
 import html
@@ -41,7 +41,7 @@ st.set_page_config(
     page_title="Customer Churn Analytics",
     page_icon="📊",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 NAV_OPTIONS = [
@@ -53,11 +53,11 @@ NAV_OPTIONS = [
 ]
 
 NAV_LABELS = {
-    "Business Dashboard": "📊  Business Dashboard",
-    "Single Customer Prediction": "👤  Single Customer Prediction",
-    "Batch Customer Prediction": "📋  Batch Customer Prediction",
-    "Customer Risk Segmentation": "🎯  Customer Risk Segmentation",
-    "Model Insights": "📈  Model Insights",
+    "Business Dashboard": "📊 Business Dashboard",
+    "Single Customer Prediction": "👤 Single Customer",
+    "Batch Customer Prediction": "📋 Batch Predictions",
+    "Customer Risk Segmentation": "🎯 Risk Segments",
+    "Model Insights": "📈 Model Insights",
 }
 
 
@@ -158,14 +158,97 @@ def _activate_default_bundle(model: Any, metadata: Dict[str, Any]) -> None:
 
 
 def _on_nav_change() -> None:
-    """Exit dataset onboarding immediately when the user selects a workspace section."""
+    """Sync top navigation state smoothly without leaving stale confirmation prompts."""
     st.session_state["show_onboarding"] = False
     st.session_state["_confirm_reset_pending"] = False
     st.session_state["_last_nav_page"] = st.session_state.get("nav_radio", "Business Dashboard")
 
 
+def _render_top_navigation(
+    model: Any,
+    metadata: Dict[str, Any],
+    active_bundle: Dict[str, Any],
+) -> str:
+    """Render the clean horizontal SaaS top bar and return the active section name."""
+    is_custom = active_bundle.get("source_type") == "custom"
+    dataset_label = html.escape(str(active_bundle.get("dataset_name", "Dataset")))
+    rows_count = int(active_bundle.get("valid_rows", 0))
+
+    if is_custom:
+        brand_col, change_col, reset_col = st.columns([3.2, 1.05, 1.15], vertical_alignment="center")
+    else:
+        brand_col, change_col = st.columns([4.2, 1.2], vertical_alignment="center")
+        reset_col = None
+
+    with brand_col:
+        st.markdown(
+            '<div class="topbar-brand">'
+            '<span class="topbar-title">📊 Customer Churn Analytics</span>'
+            f'<span class="topbar-pill">{dataset_label} · {rows_count:,} customers</span>'
+            "</div>",
+            unsafe_allow_html=True,
+        )
+
+    with change_col:
+        if st.button(
+            "Change Dataset",
+            key="topbar_change_btn",
+            type="secondary",
+            width="stretch",
+            help="Return to the opening screen to switch between Default Dataset or CSV Upload",
+        ):
+            st.session_state["_confirm_reset_pending"] = False
+            st.session_state["show_onboarding"] = True
+            st.rerun()
+
+    if reset_col is not None:
+        with reset_col:
+            if not st.session_state.get("_confirm_reset_pending", False):
+                if st.button(
+                    "Reset to Default",
+                    key="topbar_reset_default_btn",
+                    type="secondary",
+                    width="stretch",
+                    help="Switch back to the built-in 7,043 Telco customer dataset",
+                ):
+                    st.session_state["_confirm_reset_pending"] = True
+                    st.rerun()
+
+    if is_custom and st.session_state.get("_confirm_reset_pending", False):
+        c_warn, c_yes, c_no = st.columns([3.0, 0.9, 0.8])
+        with c_warn:
+            st.warning("Restore the built-in 7,043 Telco customer dataset?")
+        with c_yes:
+            if st.button(
+                "Yes, Reset",
+                key="topbar_confirm_reset_btn",
+                type="primary",
+                width="stretch",
+            ):
+                _activate_default_bundle(model, metadata)
+                st.rerun()
+        with c_no:
+            if st.button("Cancel", key="topbar_cancel_reset_btn", width="stretch"):
+                st.session_state["_confirm_reset_pending"] = False
+                st.rerun()
+
+    selected_page = st.segmented_control(
+        "Navigation",
+        options=NAV_OPTIONS,
+        selection_mode="single",
+        required=True,
+        default=None if "nav_radio" in st.session_state else "Business Dashboard",
+        format_func=lambda opt: NAV_LABELS.get(opt, opt),
+        key="nav_radio",
+        on_change=_on_nav_change,
+        label_visibility="collapsed",
+        width="stretch",
+    )
+    return selected_page or "Business Dashboard"
+
+
 def main() -> None:
-    """Configure sidebar navigation, compact dataset controls, and active workspace views."""
+    """Manage 2-option opening dataset chooser and clean top-nav analytics workspace."""
     inject_noir_gold_css()
 
     try:
@@ -185,83 +268,17 @@ def main() -> None:
         st.error("Unable to initialize application artifacts. Please verify project setup.")
         st.stop()
 
-    # Initialize centralized state on first visit with Business Dashboard as main landing page
     if "active_bundle" not in st.session_state:
-        st.session_state["active_bundle"] = get_cached_default_bundle(model, metadata)
-        st.session_state["last_batch_results"] = st.session_state["active_bundle"]["results_df"]
+        st.session_state["active_bundle"] = None
     if "show_onboarding" not in st.session_state:
-        st.session_state["show_onboarding"] = False
-    if "nav_radio" not in st.session_state:
-        st.session_state["nav_radio"] = "Business Dashboard"
+        st.session_state["show_onboarding"] = st.session_state["active_bundle"] is None
     if "_pending_nav_page" in st.session_state:
         st.session_state["nav_radio"] = st.session_state.pop("_pending_nav_page")
 
-    active_bundle = st.session_state["active_bundle"]
+    active_bundle = st.session_state.get("active_bundle")
 
-    with st.sidebar:
-        st.markdown("## Churn Analytics")
-        st.caption("Customer retention & risk workspace")
-
-        page = st.radio(
-            "Navigation",
-            options=NAV_OPTIONS,
-            format_func=lambda opt: NAV_LABELS.get(opt, opt),
-            key="nav_radio",
-            on_change=_on_nav_change,
-            label_visibility="collapsed",
-        )
-
-        st.divider()
-        st.markdown("**Active Dataset**")
-        st.markdown(
-            '<div class="noir-sidebar-card">'
-            f'<div class="noir-sidebar-label">Dataset</div><div class="noir-sidebar-val">{html.escape(str(active_bundle["dataset_name"]))}</div>'
-            f'<div class="noir-sidebar-label">Records</div><div class="noir-sidebar-val">{active_bundle["valid_rows"]:,} customers</div>'
-            "</div>",
-            unsafe_allow_html=True,
-        )
-
-        if st.button(
-            "Replace Dataset",
-            key="sidebar_replace_btn",
-            type="primary",
-            width="stretch",
-            help="Upload a new customer CSV (up to 50 MB / 250,000 records)",
-        ):
-            st.session_state["_confirm_reset_pending"] = False
-            st.session_state["show_onboarding"] = True
-            st.rerun()
-
-        can_reset = active_bundle["source_type"] == "custom" or st.session_state.get("show_onboarding", False)
-        if st.session_state.get("_confirm_reset_pending", False):
-            st.warning("Restore the built-in 7,043 customer dataset?")
-            rc1, rc2 = st.columns(2)
-            with rc1:
-                if st.button(
-                    "Yes, Reset",
-                    key="sidebar_confirm_reset_btn",
-                    type="primary",
-                    width="stretch",
-                ):
-                    _activate_default_bundle(model, metadata)
-                    st.rerun()
-            with rc2:
-                if st.button("Cancel", key="sidebar_cancel_reset_btn", width="stretch"):
-                    st.session_state["_confirm_reset_pending"] = False
-                    st.rerun()
-        else:
-            if st.button(
-                "Reset to Default",
-                key="sidebar_reset_default_btn",
-                disabled=not can_reset,
-                width="stretch",
-                help="Return to the built-in 7,043 Telco customer dataset",
-            ):
-                st.session_state["_confirm_reset_pending"] = True
-                st.rerun()
-
-    # Render Onboarding screen or the selected analytics page using the centralized active_bundle
-    if st.session_state.get("show_onboarding", False):
+    # Opening Page: ONLY Default Dataset or File Upload (no sidebar or analytics chrome)
+    if st.session_state.get("show_onboarding", True) or active_bundle is None:
         render_dataset_onboarding(
             model=model,
             metadata=metadata,
@@ -269,9 +286,16 @@ def main() -> None:
             active_bundle=active_bundle,
             on_activate_bundle=_activate_bundle,
             on_load_default=lambda: _activate_default_bundle(model, metadata),
-            on_cancel_replace=lambda: st.session_state.__setitem__("show_onboarding", False),
+            on_cancel_replace=(
+                (lambda: st.session_state.__setitem__("show_onboarding", False))
+                if active_bundle is not None
+                else None
+            ),
         )
         return
+
+    # Workspace View: Clean Top Navigation Bar without any left sidebar
+    page = _render_top_navigation(model, metadata, active_bundle)
 
     if page == "Business Dashboard":
         render_business_dashboard(active_bundle)

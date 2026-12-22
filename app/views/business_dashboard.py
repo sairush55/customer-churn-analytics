@@ -17,7 +17,7 @@ from src.schema import TARGET_COLUMN
 
 
 CHURN_COLORS = {"No": NOIR_THEME["risk_low"], "Yes": NOIR_THEME["risk_high"]}
-COMPARE_COLORS = {"Actual Labels": "#CBD5E1", "Model Predictions": NOIR_THEME["accent_primary"]}
+COMPARE_COLORS = {"Actual Labels": "#64748B", "Model Predictions": NOIR_THEME["accent_primary"]}
 RISK_COLORS = {
     "Low Risk": NOIR_THEME["risk_low"],
     "Medium Risk": NOIR_THEME["risk_medium"],
@@ -56,7 +56,7 @@ def render_business_dashboard(active_input: Union[Dict[str, Any], pd.DataFrame])
         has_predicted = not df.empty and "Predicted_Churn" in df.columns
         dataset_name = str(bundle.get("dataset_name", "Active Dataset"))
     else:
-        st.warning("No customer dataset is loaded. Use Replace Dataset in the sidebar to upload a CSV.")
+        st.warning("No customer dataset is loaded. Use Change Dataset at the top to choose a dataset.")
         return
 
     total_customers = len(df) if isinstance(df, pd.DataFrame) else 0

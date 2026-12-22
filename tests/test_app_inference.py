@@ -283,11 +283,15 @@ def test_feature_importance_methods_return_real_non_empty_values() -> None:
 
 
 def test_streamlit_app_renders_all_five_pages_and_handles_empty_states() -> None:
-    """All 5 Streamlit sections render cleanly via AppTest and views handle empty DataFrames."""
+    """Opening chooser leads cleanly to all 5 top-nav Streamlit sections and handles empty DataFrames."""
     from streamlit.testing.v1 import AppTest
 
     at = AppTest.from_file(str(PROJECT_ROOT / "app" / "streamlit_app.py"), default_timeout=60)
     at.run()
+    assert not at.exception
+    assert len(at.sidebar) == 0
+    default_btn = [b for b in at.button if b.label == "Use Default Dataset"][0]
+    default_btn.click().run()
     assert not at.exception
 
     pages = [
@@ -298,15 +302,16 @@ def test_streamlit_app_renders_all_five_pages_and_handles_empty_states() -> None
         "Model Insights",
     ]
     for page_name in pages:
-        at.sidebar.radio[0].set_value(page_name).run()
+        nav_ctrl = [s for s in at.segmented_control if s.label == "Navigation"][0]
+        nav_ctrl.set_value(page_name).run()
         assert not at.exception, f"Exception on page {page_name}: {at.exception}"
 
         if page_name == "Single Customer Prediction":
             # Verify Select from Active Dataset renders prediction metrics + TreeSHAP immediately
             assert len(at.metric) >= 4
             # Also switch to Manual Customer Entry and click Predict Churn
-            mode_radio = [r for r in at.radio if r.label == "Prediction input mode"][0]
-            mode_radio.set_value("Manual Customer Entry").run()
+            mode_ctrl = [s for s in at.segmented_control if s.label == "Prediction input mode"][0]
+            mode_ctrl.set_value("Manual Customer Entry").run()
             predict_btn = [b for b in at.button if b.label == "Predict Churn"][0]
             predict_btn.click().run()
             assert not at.exception

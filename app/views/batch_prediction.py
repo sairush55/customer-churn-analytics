@@ -126,7 +126,7 @@ def render_batch_prediction(
                 status_text="No active records",
                 status_ok=False,
             )
-            st.warning("No active dataset is loaded. Use Replace Dataset in the sidebar to upload a CSV.")
+            st.warning("No active dataset is loaded. Use Change Dataset at the top to choose a dataset.")
             return
         from src.dataset_manager import process_dataset_bundle
 
@@ -145,7 +145,7 @@ def render_batch_prediction(
             status_text="No active records",
             status_ok=False,
         )
-        st.warning("No active dataset is loaded. Use Replace Dataset in the sidebar to upload a CSV.")
+        st.warning("No active dataset is loaded. Use Change Dataset at the top to choose a dataset.")
         return
 
     results_df: pd.DataFrame = active_bundle["results_df"]

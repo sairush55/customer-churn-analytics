@@ -145,17 +145,18 @@ def _render_prediction_outcome(
                 number={"suffix": "%", "valueformat": ".2f", "font": {"size": 30}},
                 title={"text": "Estimated Churn Risk"},
                 gauge={
+                    "bgcolor": "#F8FAFC",
                     "axis": {"range": [0, 100]},
                     "bar": {
                         "color": NOIR_THEME["risk_high"] if churn_pct >= 50 else NOIR_THEME["accent_primary"]
                     },
                     "steps": [
-                        {"range": [0, 30], "color": "rgba(82, 163, 120, 0.25)"},
-                        {"range": [30, 60], "color": "rgba(212, 154, 66, 0.25)"},
-                        {"range": [60, 100], "color": "rgba(209, 102, 102, 0.25)"},
+                        {"range": [0, 30], "color": "rgba(22, 163, 74, 0.16)"},
+                        {"range": [30, 60], "color": "rgba(217, 119, 6, 0.16)"},
+                        {"range": [60, 100], "color": "rgba(220, 38, 38, 0.16)"},
                     ],
                     "threshold": {
-                        "line": {"color": NOIR_THEME["accent_soft"], "width": 3},
+                        "line": {"color": NOIR_THEME["text_primary"], "width": 3},
                         "thickness": 0.75,
                         "value": 50,
                     },
@@ -246,12 +247,19 @@ def render_single_prediction(
         "Select from Active Dataset": "Search Active Dataset",
         "Manual Customer Entry": "Enter Custom Customer",
     }
-    selected_mode = st.radio(
-        "Prediction input mode",
-        options=mode_options,
-        format_func=lambda opt: mode_labels.get(opt, opt),
-        horizontal=True,
-        key="single_prediction_mode",
+    if st.session_state.get("single_prediction_mode") not in mode_options:
+        st.session_state.pop("single_prediction_mode", None)
+    selected_mode = (
+        st.segmented_control(
+            "Prediction input mode",
+            options=mode_options,
+            selection_mode="single",
+            required=True,
+            default=None if "single_prediction_mode" in st.session_state else mode_options[0],
+            format_func=lambda opt: mode_labels.get(opt, opt),
+            key="single_prediction_mode",
+        )
+        or mode_options[0]
     )
 
     if selected_mode == "Select from Active Dataset" and has_active_rows:
